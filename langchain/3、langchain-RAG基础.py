@@ -1,4 +1,7 @@
 from langchain_core.documents import Document
+import os
+from dotenv import load_dotenv
+load_dotenv()
 
 my_document = Document(
     page_content="LangChain是一个用于开发大语言模型应用的框架。",
@@ -41,7 +44,7 @@ if web_documents:
 from langchain_community.document_loaders import PyPDFLoader
 
 try:
-    pdf_loader = PyPDFLoader("docs/example.pdf") # 替换为你的PDF文件路径
+    pdf_loader = PyPDFLoader("docs/example.pdf")
     pdf_documents = pdf_loader.load()
     print("\n--- PyPDFLoader 示例 ---")
     print(f"加载的PDF文档数量 (按页分): {len(pdf_documents)}")
@@ -56,7 +59,7 @@ except Exception as e:
 from langchain_community.document_loaders import TextLoader
 
 # 假设 example.txt 很大
-loader = TextLoader("example.txt", encoding="utf-8")
+loader = TextLoader("docs/example.txt", encoding="utf-8")
 print("\n--- lazy_load() 示例 ---")
 for i, doc in enumerate(loader.lazy_load()):
     print(f"正在处理第 {i+1} 个文档 (内容部分: {doc.page_content[:50]}...)")
@@ -101,7 +104,11 @@ for i, chunk_doc in enumerate(chunks_from_doc):
 
 from langchain_openai import OpenAIEmbeddings
 
-embeddings_model = OpenAIEmbeddings(model="text-embedding-3-large")
+embeddings_model = OpenAIEmbeddings(
+    model=os.environ.get("EMBEDDING_MODEL"),
+    api_key=os.environ.get("EMBEDDING_API_KEY"),
+    base_url=os.environ.get("EMBEDDING_BASE_URL"),
+)
 
 # 将单个文本转换为向量
 text1 = "苹果是一种水果"
@@ -128,14 +135,10 @@ print(f"'{text1}' 和 '{text2}' 的相似度: {sim1_2:.4f} (语义相似)")
 print(f"'{text1}' 和 '{text3}' 的相似度: {sim1_3:.4f} (语义不相似，但词语重合)\n")
 # 你会发现 sim1_2 远高于 sim1_3，因为“苹果”和“香蕉”都是水果，语义上更近。
 
-from dotenv import load_dotenv
-import os
 from langchain_community.document_loaders import TextLoader
 from langchain.text_splitter import RecursiveCharacterTextSplitter
 from langchain_openai import OpenAIEmbeddings
 from langchain_core.runnables import RunnableLambda
-
-load_dotenv()
 
 # --- 1. 定义数据加载器 ---
 loader = TextLoader("example.txt", encoding="utf-8") # 使用我们之前创建的 example.txt
@@ -147,8 +150,7 @@ text_splitter = RecursiveCharacterTextSplitter(
     length_function=len
 )
 
-# --- 3. 定义Embedding模型 ---
-embeddings_model = OpenAIEmbeddings(model="text-embedding-3-large")
+# --- 3. 定义Embedding模型,用上面定义的---
 
 # --- 4. 构建LCEL数据准备流水线 ---
 # 步骤 A: 加载文档 (loader.load() 返回 List[Document])

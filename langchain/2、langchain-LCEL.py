@@ -202,8 +202,6 @@ from langchain_core.output_parsers import StrOutputParser, JsonOutputParser
 from langchain_core.runnables import RunnablePassthrough, RunnableParallel, chain
 from pydantic import BaseModel,Field
 
-load_dotenv()
-model = ChatOpenAI(model="Qwen3-235B-A22B", temperature=0.3)
 parser = StrOutputParser()
 
 # --- 1. 定义总结的链 ---
